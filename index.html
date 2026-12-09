@@ -251,6 +251,8 @@ body[data-hero="night"] .hero-art .art-night { opacity: 1; }
 .tag.walk { background: var(--white); }
 .tag.kind { border-style: dashed; background: var(--white); }
 .tag.saved { background: var(--yellow-pale); }
+.tag.map { background: var(--coral); text-decoration: none; color: var(--ink); font-weight: 700; }
+.tag.map:hover, .tag.map:focus-visible { background: var(--yellow); }
 .extras { padding: 14px 16px 16px; display: grid; gap: 14px; }
 .extras h3 { font-size: 16px; }
 .extras p { font-size: 13px; color: var(--ink-soft); }
@@ -806,15 +808,19 @@ body { margin: 0; }
   };
 
   var DAYS = [
-    { date: '12/20', wd: '日', short: '抵達', title: '抵達東京・池袋百貨夜', stay: '住 Hotel Mets 目白', art: 'plane', mood: 'sparkle', items: [
+    { date: '12/20', wd: '日', short: '抵達', title: '抵達東京・新宿夜逛', stay: '住 Hotel Mets 目白', art: 'plane', mood: 'sparkle', items: [
       { t: '10:40', title: '桃園機場起飛 MM626', note: '廉航報到櫃台較早關閉，建議 08:40 前到機場。', tags: ['飛機'] },
       { t: '14:55', title: '抵達成田機場、入境', note: '出關約 1 小時；在機場買 Suica 或用手機版。', tags: [] },
       { t: '16:10', title: 'Skyliner → 日暮里，轉山手線到目白', note: 'Skyliner 約 40 分，日暮里到目白約 15 分。', tags: ['特急', '電車'] },
-      { t: '17:30', title: 'Hotel Mets 目白 check-in', note: '順便確認 12/21–12/22 可以寄放大行李。', tags: ['步行'] },
-      { t: '18:00', title: '池袋西武・東武百貨 地下美食街', note: '山手線一站。週日多數營業到 20:00 左右。晚餐比較晚，可以先買點小點心墊胃。', tags: ['電車'], kind: '百貨', must: true },
-      { t: '20:00', title: '西友 24 小時超市（東池袋）', note: '買零食、飲料和隔天的早餐。', tags: ['步行'], saved: true },
-      { t: '21:00', title: '燒肉晚餐：焼肉あぶる。池袋店', note: '21:00 的位子記得先訂好。吃完搭山手線回目白，一站就到。', tags: ['步行'], kind: '美食', must: true },
-      { t: '22:30', title: '回飯店，訂好明早的浪漫特快', note: '用小田急官網或 EMot app 訂座位。', tags: ['電車'] }
+      { t: '17:30', title: 'Hotel Mets 目白 check-in', note: '順便確認 12/21–12/22 可以寄放大行李。先放好行李再出門，逛新宿不用提東西。', tags: ['步行'] },
+      { t: '18:00', title: '目白 → 新宿', note: '山手線三站，約 8 分。', tags: ['電車'] },
+      { t: '18:15', title: '伊勢丹新宿 本館', note: '新宿三丁目。週日營業到 20:00，所以先來這間。地下美食街可以順手買宵夜或隔天早餐。', tags: ['步行'], kind: '百貨', must: true },
+      { t: '19:15', title: 'LUMINE EST・LUMINE 1・2', note: 'LUMINE 系列開到 21:00，比百貨晚關，留到後面逛。12/23 還會再來新宿逛 BEAMS JAPAN、Subnade、NEWoMan，這晚先挑最想先看的。', tags: ['步行'], kind: '百貨', saved: true },
+      { t: '20:15', title: '晚餐 三選一 ① 拉麵 龍之家 新宿小滝橋通り店', note: '西新宿 7-4-5 冨士野大樓 1F，新宿站西口走 8 分。久留米豚骨拉麵，不用訂位，吃完直接搭山手線回目白。想留在新宿、想吃快一點就選這間。', tags: ['步行'], kind: '美食' },
+      { t: '20:15', title: '晚餐 三選一 ② 焼肉力丸 池袋東口店', note: '南池袋 1-22-2 FLC 大樓 5F，池袋站東口走 1 分。週日 11:30–23:30（L.O. 23:00），不太需要擔心時間。從新宿搭山手線 8 分，吃完池袋回目白只要一站。', tags: ['電車', '步行'], kind: '美食' },
+      { t: '20:15', title: '晚餐 三選一 ③ 焼肉あぶる。池袋店', note: '也在池袋。人氣店，三間裡只有這間要先訂位，想吃請提前訂。從新宿搭山手線 8 分，回目白一站。', tags: ['電車', '步行'], kind: '美食' },
+      { t: '21:15', title: '回目白', note: '從新宿或池袋搭山手線都在 10 分內（池袋只要一站）。目白站周邊有便利商店，可以買隔天早餐和飲料；想買多一點就在新宿東口的唐吉訶德（24 小時）先買。', tags: ['電車'] },
+      { t: '22:00', title: '回飯店，訂好明早的浪漫特快', note: '用小田急官網或 EMot app 訂座位。', tags: [] }
     ]},
     { date: '12/21', wd: '一', short: '箱根', title: '箱根湯本・天悠溫泉', stay: '住 箱根小涌園 天悠', art: 'onsen', scene: 'hakone', mood: 'onsen', items: [
       { t: '08:30', title: '目白 → 新宿', note: '只帶過夜的小包，大行李寄放在飯店。', tags: ['電車'] },
@@ -879,7 +885,7 @@ body { margin: 0; }
     { id: 'rc-back', text: '訂 12/22 回程浪漫特快', sub: '箱根湯本 15:30 左右的班次' },
     { id: 'tenyu', text: '預約天悠晚餐時段、確認退房時間', sub: '' },
     { id: 'mets', text: '跟 Hotel Mets 確認可寄放行李一晚', sub: '12/21 寄、12/22 取' },
-    { id: 'yakiniku', text: '訂位：焼肉あぶる。池袋店', sub: '12/20 21:00，抵達日晚餐' },
+    { id: 'yakiniku', text: '（看當天心情）訂位：焼肉あぶる。池袋店', sub: '12/20 晚餐三選一：龍之家拉麵、力丸池袋東口都不用訂，只有あぶる要' },
     { id: 'xmas', text: '確認 2026 聖誕市集日期與時間', sub: '芝公園、麻布台之丘、惠比壽花園廣場；截圖可能是往年資訊' },
     { id: 'resv', text: '查 Abe chan 能否訂位', sub: '12/22 晚餐，麻布十番人氣烤串' },
     { id: 'terminal', text: '確認 Peach 在成田的航廈', sub: '' },
@@ -1110,6 +1116,67 @@ body { margin: 0; }
     cloudSave('days.d' + (curDay + 1), DAYS[curDay].items);
   }
   var KINDS = ['美食', '甜點', '百貨', '聖誕'];
+
+  /* 地圖查詢：行程名稱 → Google 地圖搜尋字串。空字串＝不顯示地圖連結。
+     沒列到的項目，如果有類型標籤就用名稱自己去搜，含「→」的交通則不給連結。 */
+  var MAP_Q = {
+    '桃園機場起飛 MM626': '台灣桃園國際機場 第一航廈',
+    '抵達成田機場、入境': '成田国際空港',
+    'Hotel Mets 目白 check-in': 'JR東日本ホテルメッツ 目白',
+    '伊勢丹新宿 本館': '伊勢丹新宿店 本館',
+    'LUMINE EST・LUMINE 1・2': 'ルミネエスト新宿',
+    '晚餐 三選一 ① 拉麵 龍之家 新宿小滝橋通り店': '龍の家 新宿小滝橋通り店',
+    '晚餐 三選一 ② 焼肉力丸 池袋東口店': '焼肉力丸 池袋東口店',
+    '晚餐 三選一 ③ 焼肉あぶる。池袋店': '焼肉あぶる。池袋店',
+    '回目白': '目白駅',
+    '箱根湯本商店街': '箱根湯本駅前商店街',
+    '午餐：はつ花そば 本店': 'はつ花そば 本店 箱根',
+    '登山電車 → 雕刻之森美術館': '彫刻の森美術館',
+    '前往小涌園': '箱根小涌園',
+    '天悠 check-in': '箱根小涌園 天悠',
+    '退房，巴士 → 元箱根': '元箱根港',
+    'Bakery & Table 箱根': 'Bakery & Table 箱根',
+    '箱根神社・湖上鳥居': '箱根神社 平和の鳥居',
+    '海賊船 元箱根 → 桃源台': '桃源台駅',
+    '空中纜車 → 大涌谷': '大涌谷',
+    '纜車 → 早雲山 → 強羅 → 箱根湯本': '箱根湯本駅',
+    '都營大江戶線 新宿 → 赤羽橋': '赤羽橋駅',
+    '東京鐵塔拍照・芝公園東京聖誕市集': '東京タワー',
+    '麻布台之丘 聖誕市集': '麻布台ヒルズ',
+    '晚餐：Abe chan 烤串（麻布十番）': 'あべちゃん 麻布十番',
+    '早午餐：繁邦 法式吐司': '繁邦 恵比寿',
+    'THE BELCOMO（青山大酒店 4F）': 'THE BELCOMO 青山グランドホテル',
+    '伊勢丹新宿・BEAMS JAPAN': 'BEAMS JAPAN 新宿',
+    '午餐：天婦羅 船橋屋 本店': '天ぷら 船橋屋 新宿三丁目',
+    'Discoat 新宿 Subnade': 'Discoat 新宿サブナード店',
+    'LUMINE EST：Ray BEAMS・3COINS': 'ルミネエスト新宿',
+    'LUMINE 1・2：PUBLIC TOKYO・MAISON SPECIAL': 'ルミネ新宿 ルミネ2',
+    '下午茶：カフェ アリヤ': 'カフェ アリヤ 新宿',
+    'NEWoMan：PRANK PROJECT': 'ニュウマン新宿',
+    '晚餐：Gyu Tongue Lemon 牛舌': 'Gyu Tongue Lemon 西新宿',
+    '惠比壽花園廣場 聖誕市集': '恵比寿ガーデンプレイス',
+    'Sky Lounge 38F 夜景・THE NORTH FACE CAMP': '恵比寿ガーデンプレイス スカイラウンジ',
+    '大塚 千成もなか本舗': '千成もなか本舗 大塚',
+    '池袋西武・東武 最後採買': '西武池袋本店',
+    '午餐：う月 Ugetsu 壽司': 'う月 目白',
+    '成田機場報到': '成田国際空港',
+    '目白 → 日暮里，轉 Skyliner 到成田': '',
+    '回飯店，訂好明早的浪漫特快': '',
+    '懷石晚餐・客房露天風呂': '',
+    '早湯・早餐': '',
+    '退房，寄放行李': '',
+    '回飯店拿行李': '',
+    'MM623 起飛，20:00 抵達桃園': ''
+  };
+  function mapQuery(it) {
+    if (Object.prototype.hasOwnProperty.call(MAP_Q, it.title)) return MAP_Q[it.title];
+    if (it.title.indexOf('→') >= 0) return '';
+    return it.kind ? it.title.replace(/^[^：]*：/, '').trim() : '';
+  }
+  function mapUrl(q) {
+    return 'https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(q);
+  }
+
   var curDay = 0, editing = false, editIdx = null, tlUndo = null;
   var daysSec = document.getElementById('days'), tlUndoEl = document.getElementById('tl-undo');
 
@@ -1117,6 +1184,8 @@ body { margin: 0; }
     var tags = it.tags.map(function (t) { return '<span class="tag ' + TAG[t] + '">' + t + '</span>'; }).join('');
     if (it.kind) tags += '<span class="tag kind">' + it.kind + '</span>';
     if (it.saved) tags += '<span class="tag saved">★ 收藏</span>';
+    var mq = mapQuery(it);
+    if (mq) tags += '<a class="tag map" href="' + mapUrl(mq) + '" target="_blank" rel="noopener noreferrer">📍 地圖</a>';
     if (KIND_POSE[it.kind]) tags += '<span class="mascot tl-m">' + mascot(KIND_POSE[it.kind]) + '</span>';
     return '<li class="tl' + (it.must ? ' must' : '') + '" style="--i:' + k + '">' +
       '<div class="tl-time">' + esc(it.t) + '</div>' +

@@ -253,6 +253,38 @@ body[data-hero="night"] .hero-art .art-night { opacity: 1; }
 .tag.saved { background: var(--yellow-pale); }
 .tag.map { background: var(--coral); text-decoration: none; color: var(--ink); font-weight: 700; }
 .tag.map:hover, .tag.map:focus-visible { background: var(--yellow); }
+
+/* 精簡版面：移動列 */
+.tl-move .tl-time { padding-top: 2px; font-size: 13.5px; }
+.tl-move::after { width: 11px; height: 11px; left: 57px; top: 7px; border-width: 2px; background: var(--paper); }
+.mv-wrap { min-width: 0; padding: 1px 0 4px 14px; }
+.mv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.mv-note { font-size: 13px; color: var(--on-sky-soft); margin: 5px 0 0; }
+.mv-x { font-size: 11px; line-height: 1; padding: 3px 8px 2px; border: 1.5px solid var(--on-sky-soft); color: var(--on-sky-soft); background: transparent; border-radius: 999px; cursor: pointer; }
+.mv-x:hover { background: var(--on-sky-soft); color: var(--sky); }
+.mv-txt { font-size: 14px; color: var(--on-sky); }
+.mv .tag { font-size: 11px; padding: 3px 7px 2px; border-width: 1.5px; }
+/* 說明收合 */
+.timeline.lean .tl-note { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.timeline.lean .tl-note.open { -webkit-line-clamp: 99; }
+/* 當日動線 */
+.dayroute { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 10px 0 2px; }
+.dayroute button { font-size: 12px; line-height: 1; padding: 5px 9px 4px; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); cursor: pointer; }
+.dayroute button.key { background: var(--coral); font-weight: 700; }
+.dayroute button:hover, .dayroute button:focus-visible { background: var(--yellow); }
+.dayroute .arw { color: var(--on-sky-soft); font-size: 11px; }
+/* 擇一分組 */
+.grp { border: var(--line); border-radius: var(--r-md); background: var(--yellow-pale); padding: 9px 10px 10px; display: grid; gap: 8px; min-width: 0; }
+.grp-head { font-size: 13px; font-weight: 700; }
+.grp-list { display: grid; gap: 8px; }
+.opt { background: var(--white); border: var(--line); border-radius: var(--r-md); padding: 9px 12px 10px; display: grid; gap: 5px; min-width: 0; }
+.opt.off { opacity: .45; }
+.opt.on { background: #FFF6F3; box-shadow: 0 0 0 3px var(--coral); }
+.opt-title { font-size: 15.5px; line-height: 1.35; }
+.opt-pick { font-size: 12.5px; line-height: 1.2; padding: 4px 12px 3px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); cursor: pointer; }
+.opt.on .opt-pick { background: var(--coral); font-weight: 700; }
+.view-toggle { border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); cursor: pointer; font-size: 14px; padding: 4px 14px; }
+.view-toggle[aria-pressed="false"] { background: var(--water-pale); }
 .extras { padding: 14px 16px 16px; display: grid; gap: 14px; }
 .extras h3 { font-size: 16px; }
 .extras p { font-size: 13px; color: var(--ink-soft); }
@@ -464,8 +496,10 @@ body[data-scene="hakone"] .scene-hakone, body[data-scene="tree"] .scene-tree { o
   .timeline::before { left: 53px; }
   .tl { grid-template-columns: 42px 1fr; }
   .tl::after { left: 46px; }
-  .day-head { grid-template-columns: 1fr 96px; }
-  .day-head > svg { width: 96px; height: 64px; }
+  .day-head { grid-template-columns: 1fr 84px; padding: 12px 12px 12px 14px; }
+  .day-head > svg { width: 84px; height: 56px; }
+  .day-head h3 { font-size: 18px; }
+  .tl-move::after { left: 49px; }
 }
 body { margin: 0; }
 [hidden] { display: none !important; }
@@ -624,11 +658,13 @@ body { margin: 0; }
     <h2 class="sec-title"><span class="dot" style="background:var(--yellow)"></span>每日行程</h2>
     <div class="tabs" role="tablist" aria-label="選擇日期" id="tabs"></div>
     <div class="card day-head" id="dayhead"></div>
+    <div class="dayroute" id="route" aria-label="當日動線"></div>
     <div class="legend" aria-label="交通標籤">
       <span class="tag air">飛機</span><span class="tag ltd">特急</span><span class="tag train">電車</span><span class="tag bus">巴士</span><span class="tag rope">纜車</span><span class="tag boat">船</span><span class="tag walk">步行</span><span class="tag kind">美食・甜點・百貨・聖誕</span><span class="tag saved">★ 收藏</span>
     </div>
     <div class="tl-tools">
       <span class="tl-tip sync">改動只存在這台裝置</span>
+      <button type="button" class="view-toggle" id="view-toggle" aria-pressed="true">◻ 精簡</button>
       <button type="button" class="edit-toggle" id="edit-toggle" aria-pressed="false">✎ 編輯行程</button>
     </div>
     <ol class="timeline" id="timeline" role="tabpanel"></ol>
@@ -1177,6 +1213,52 @@ body { margin: 0; }
     return 'https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(q);
   }
 
+  /* 精簡版面工具 */
+  var MOVE_T = { '回目白': 1, '前往小涌園': 1, '回飯店拿行李': 1 };
+  function isMove(it) {
+    if (it.kind || it.must || it.saved) return false;
+    return it.title.indexOf('→') >= 0 || MOVE_T[it.title] === 1;
+  }
+  function shortLabel(t) {
+    var s = String(t).replace(/^晚餐\s*三選一\s*[①②③]\s*/, '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '');
+    var c = s.indexOf('：'); if (c >= 0) s = s.slice(c + 1);
+    s = s.replace(/\s+/g, ' ').trim();
+    return s.length > 7 ? s.slice(0, 7) + '…' : s;
+  }
+  function optLabel(t) {
+    return String(t).replace(/^晚餐\s*三選一\s*[①②③]\s*/, '').trim();
+  }
+  function groupItems(items) {
+    var out = [], i = 0;
+    while (i < items.length) {
+      var j = i + 1;
+      while (j < items.length && items[j].t === items[i].t) j++;
+      if (j - i >= 2) { var idx = []; for (var k = i; k < j; k++) idx.push(k); out.push({ g: true, t: items[i].t, idx: idx }); }
+      else out.push({ g: false, k: i });
+      i = j;
+    }
+    return out;
+  }
+  var routeEl = document.getElementById('route');
+  var lean = true;
+  try { lean = localStorage.getItem('trip-view') !== 'full'; } catch (e) {}
+  var viewBtn = document.getElementById('view-toggle');
+  function paintViewBtn() {
+    viewBtn.setAttribute('aria-pressed', lean ? 'true' : 'false');
+    viewBtn.textContent = lean ? '◻ 精簡' : '☰ 詳細';
+  }
+  paintViewBtn();
+  viewBtn.addEventListener('click', function () {
+    lean = !lean;
+    try { localStorage.setItem('trip-view', lean ? 'lean' : 'full'); } catch (e) {}
+    paintViewBtn(); renderTimeline();
+  });
+  routeEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-go]'); if (!b) return;
+    var el = document.getElementById('tl-i' + b.dataset.go);
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+
   var curDay = 0, editing = false, editIdx = null, tlUndo = null;
   var daysSec = document.getElementById('days'), tlUndoEl = document.getElementById('tl-undo');
 
@@ -1187,7 +1269,7 @@ body { margin: 0; }
     var mq = mapQuery(it);
     if (mq) tags += '<a class="tag map" href="' + mapUrl(mq) + '" target="_blank" rel="noopener noreferrer">📍 地圖</a>';
     if (KIND_POSE[it.kind]) tags += '<span class="mascot tl-m">' + mascot(KIND_POSE[it.kind]) + '</span>';
-    return '<li class="tl' + (it.must ? ' must' : '') + '" style="--i:' + k + '">' +
+    return '<li class="tl' + (it.must ? ' must' : '') + '" id="tl-i' + k + '" style="--i:' + k + '">' +
       '<div class="tl-time">' + esc(it.t) + '</div>' +
       '<div class="tl-card">' + (it.must ? '<span class="stamp">必去</span>' : '') +
       '<p class="tl-title">' + esc(it.title) + '</p>' +
@@ -1213,12 +1295,72 @@ body { margin: 0; }
       '<div class="form-btns"><button type="button" class="btn-cancel" data-cancel>取消</button><button type="submit" class="btn-save">儲存</button></div>' +
       '</form></li>';
   }
+  function tagsHtml(it) {
+    var tags = it.tags.map(function (t) { return '<span class="tag ' + TAG[t] + '">' + t + '</span>'; }).join('');
+    if (it.kind) tags += '<span class="tag kind">' + it.kind + '</span>';
+    if (it.saved) tags += '<span class="tag saved">★ 收藏</span>';
+    var mq = mapQuery(it);
+    if (mq) tags += '<a class="tag map" href="' + mapUrl(mq) + '" target="_blank" rel="noopener noreferrer">📍 地圖</a>';
+    return tags;
+  }
+  function moveHtml(it, k) {
+    var tags = it.tags.map(function (t) { return '<span class="tag ' + TAG[t] + '">' + t + '</span>'; }).join('');
+    return '<li class="tl tl-move" id="tl-i' + k + '" style="--i:' + k + '">' +
+      '<div class="tl-time">' + esc(it.t) + '</div>' +
+      '<div class="mv-wrap"><div class="mv"><span class="mv-txt">' + esc(it.title) + '</span>' + tags +
+      (it.note ? '<button type="button" class="mv-x" aria-label="顯示說明">⋯</button>' : '') + '</div>' +
+      (it.note ? '<p class="mv-note" hidden>' + esc(it.note) + '</p>' : '') +
+      '</div></li>';
+  }
+  function groupHtml(g, items) {
+    var picked = false;
+    g.idx.forEach(function (k) { if (items[k].pick) picked = true; });
+    var opts = g.idx.map(function (k) {
+      var it = items[k], tags = tagsHtml(it);
+      var cls = picked ? (it.pick ? ' on' : ' off') : '';
+      return '<div class="opt' + cls + '">' +
+        '<p class="opt-title">' + esc(optLabel(it.title)) + '</p>' +
+        (it.note ? '<p class="tl-note">' + esc(it.note) + '</p>' : '') +
+        '<div class="tags">' + tags +
+        '<button type="button" class="opt-pick" data-pick="' + k + '">' + (it.pick ? '✓ 就這個' : '選這個') + '</button></div>' +
+        '</div>';
+    }).join('');
+    return '<li class="tl tl-group" id="tl-i' + g.idx[0] + '" style="--i:' + g.idx[0] + '">' +
+      '<div class="tl-time">' + esc(g.t) + '</div>' +
+      '<div class="grp"><p class="grp-head">' + (g.idx.length === 3 ? '三選一' : g.idx.length + ' 選 1') + '・點一下決定</p>' +
+      '<div class="grp-list">' + opts + '</div></div></li>';
+  }
+  function renderRoute() {
+    var items = DAYS[curDay].items, parts = [];
+    groupItems(items).forEach(function (g) {
+      if (g.g) {
+        var pick = -1;
+        g.idx.forEach(function (k) { if (items[k].pick) pick = k; });
+        parts.push({ k: g.idx[0], label: pick < 0 ? g.idx.length + ' 選 1' : shortLabel(items[pick].title), key: pick >= 0 });
+      } else if (!isMove(items[g.k])) {
+        parts.push({ k: g.k, label: shortLabel(items[g.k].title), key: !!items[g.k].must });
+      }
+    });
+    routeEl.innerHTML = parts.map(function (p, i) {
+      return (i ? '<span class="arw" aria-hidden="true">→</span>' : '') +
+        '<button type="button" data-go="' + p.k + '"' + (p.key ? ' class="key"' : '') + '>' + esc(p.label) + '</button>';
+    }).join('');
+  }
   function renderTimeline() {
-    var items = DAYS[curDay].items;
-    var html = items.map(function (it, k) { return editIdx === k ? formHtml(it) : itemHtml(it, k); }).join('');
-    if (editIdx === 'new') html += formHtml({ t: '', title: '', note: '', tags: [] });
+    var items = DAYS[curDay].items, html = '';
+    if (editing) {
+      html = items.map(function (it, k) { return editIdx === k ? formHtml(it) : itemHtml(it, k); }).join('');
+      if (editIdx === 'new') html += formHtml({ t: '', title: '', note: '', tags: [] });
+    } else {
+      html = groupItems(items).map(function (g) {
+        if (g.g) return groupHtml(g, items);
+        return (lean && isMove(items[g.k])) ? moveHtml(items[g.k], g.k) : itemHtml(items[g.k], g.k);
+      }).join('');
+    }
     if (!items.length && editIdx !== 'new') html += '<li class="tl-empty">這天還沒有行程，按「新增一個行程」加進來。</li>';
+    tlEl.classList.toggle('lean', lean && !editing);
     tlEl.innerHTML = html;
+    renderRoute();
     var f = document.getElementById('tl-form');
     if (f) { f.scrollIntoView({ block: 'nearest' }); f.elements.title.focus({ preventScroll: true }); }
   }
@@ -1271,7 +1413,18 @@ body { margin: 0; }
     tlUndoEl.hidden = true; saveDays(); renderTimeline();
   });
   tlEl.addEventListener('click', function (e) {
+    var mx = e.target.closest('.mv-x');
+    if (mx) { var mp = mx.closest('.mv-wrap').querySelector('.mv-note'); mp.hidden = !mp.hidden; return; }
+    var n = e.target.closest('.tl-note');
+    if (n && lean && !editing) { n.classList.toggle('open'); return; }
     var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-pick')) {
+      var kk = +b.dataset.pick, its = DAYS[curDay].items, was = !!its[kk].pick, tt = its[kk].t;
+      its.forEach(function (x) { if (x.t === tt) delete x.pick; });
+      if (!was) its[kk].pick = true;
+      saveDays(); renderTimeline();
+      return;
+    }
     if (b.hasAttribute('data-edit')) { editIdx = +b.dataset.edit; tlUndoEl.hidden = true; renderTimeline(); }
     else if (b.hasAttribute('data-rm')) {
       snapshot();

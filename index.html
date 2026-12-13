@@ -286,11 +286,27 @@ body[data-hero="night"] .hero-art .art-night { opacity: 1; }
 .timeline.lean .tl-note { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
 .timeline.lean .tl-note.open { -webkit-line-clamp: 99; }
 /* 當日動線 */
-.dayroute { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 10px 0 2px; }
-.dayroute button { font-size: 12px; line-height: 1; padding: 5px 9px 4px; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); cursor: pointer; }
-.dayroute button.key { background: var(--coral); font-weight: 700; }
-.dayroute button:hover, .dayroute button:focus-visible { background: var(--yellow); }
-.dayroute .arw { color: var(--on-sky-soft); font-size: 11px; }
+/* 今日速覽：一天從幾點到幾點、今天會搭什麼、動線 */
+.daybar { display: grid; gap: 8px; margin: 12px 0 4px; }
+.db-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 12.5px; color: var(--on-sky-soft); }
+.db-top .db-span { color: var(--on-sky); font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.db-top b { color: var(--on-sky); font-size: 14px; font-variant-numeric: tabular-nums; }
+.db-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; }
+.db-lab { min-width: 4.3em; font-size: 11.5px; line-height: 1.3; color: var(--on-sky-soft); white-space: nowrap; }
+.db-scroll { position: relative; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 3px 1px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.db-scroll::-webkit-scrollbar { display: none; }
+.db-scroll > * { flex: none; }
+.db-row.more .db-scroll { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+.db-flow button {
+  font: inherit; font-size: 12.5px; line-height: 1; color: var(--ink);
+  padding: 6px 11px 5px; border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--white); cursor: pointer;
+}
+.db-flow button.key { background: var(--coral); font-weight: 700; }
+.db-flow button.at { box-shadow: 0 0 0 3px var(--yellow); }
+.db-flow button:hover, .db-flow button:focus-visible { background: var(--yellow); }
+.db-flow .arw { color: var(--on-sky-soft); font-size: 11px; }
+.db-modes .tag { font-size: 11.5px; }
 /* 擇一分組 */
 .grp { border: var(--line); border-radius: var(--r-md); background: var(--yellow-pale); padding: 9px 10px 10px; display: grid; gap: 8px; min-width: 0; }
 .grp-head { font-size: 13px; font-weight: 700; }
@@ -314,7 +330,6 @@ body[data-hero="night"] .hero-art .art-night { opacity: 1; }
   background: var(--coral); border: 2px solid var(--ink); border-radius: 10px;
   transform: rotate(6deg);
 }
-.legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 
 /* 行程編輯 */
 .tl-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
@@ -676,10 +691,7 @@ body { margin: 0; }
     <h2 class="sec-title"><span class="dot" style="background:var(--yellow)"></span>每日行程</h2>
     <div class="tabs" role="tablist" aria-label="選擇日期" id="tabs"></div>
     <div class="card day-head" id="dayhead"></div>
-    <div class="dayroute" id="route" aria-label="當日動線"></div>
-    <div class="legend" aria-label="交通標籤">
-      <span class="tag air">飛機</span><span class="tag ltd">特急</span><span class="tag train">電車</span><span class="tag bus">巴士</span><span class="tag rope">纜車</span><span class="tag boat">船</span><span class="tag walk">步行</span><span class="tag kind">美食・甜點・百貨・聖誕</span><span class="tag saved">★ 收藏</span>
-    </div>
+    <div class="daybar" id="route" aria-label="今日速覽"></div>
     <div class="tl-tools">
       <span class="tl-tip sync">改動只存在這台裝置</span>
       <button type="button" class="view-toggle" id="view-toggle" aria-pressed="true">◻ 精簡</button>
@@ -1245,6 +1257,33 @@ body { margin: 0; }
     if (it.kind || it.must || it.saved) return false;
     return it.title.indexOf('→') >= 0 || MOVE_T[it.title] === 1;
   }
+  /* 動線用的短名。中文算 1 格、英數算 0.55 格，長度才不會忽長忽短 */
+  var W = 13.5;
+  function wide(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) n += /[\x20-\x7E]/.test(s.charAt(i)) ? 0.55 : 1;
+    return n;
+  }
+  function clip(s) {
+    if (wide(s) <= W) return s;
+    var out = '', n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i), w = /[\x20-\x7E]/.test(c) ? 0.55 : 1;
+      if (n + w > W - 0.8) break;
+      out += c; n += w;
+    }
+    return out.replace(/[\s，、・→]+$/, '') + '…';
+  }
+  function flowLabel(t) {
+    var s = String(t).replace(/^晚餐\s*三選一\s*[①②③]\s*/, '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '');
+    var c = s.indexOf('：'); if (c >= 0) s = s.slice(c + 1);
+    s = s.replace(/\s*→\s*/g, ' → ').replace(/\s+/g, ' ').trim();
+    if (wide(s) > W && s.indexOf('・') > 0) {          // 太長才在「・」處斷開
+      var head = s.split('・')[0].trim();
+      if (wide(head) >= 3) s = head;
+    }
+    return clip(s);
+  }
   function shortLabel(t) {
     var s = String(t).replace(/^晚餐\s*三選一\s*[①②③]\s*/, '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '');
     var c = s.indexOf('：'); if (c >= 0) s = s.slice(c + 1);
@@ -1357,25 +1396,50 @@ body { margin: 0; }
       '<div class="grp-list">' + opts + '</div></div></li>';
   }
   function renderRoute() {
-    var items = DAYS[curDay].items, parts = [];
+    var items = DAYS[curDay].items, parts = [], modes = [], musts = 0;
+    items.forEach(function (it) {
+      if (it.must) musts++;
+      it.tags.forEach(function (t) { if (TAG[t] && t !== '步行' && modes.indexOf(t) < 0) modes.push(t); });
+    });
     groupItems(items).forEach(function (g) {
       if (g.g) {
         var pick = -1;
         g.idx.forEach(function (k) { if (items[k].pick) pick = k; });
-        parts.push({ k: g.idx[0], label: pick < 0 ? g.idx.length + ' 選 1' : shortLabel(items[pick].title), key: pick >= 0 });
+        parts.push({ k: g.idx[0], label: pick < 0 ? g.idx.length + ' 選 1' : flowLabel(items[pick].title), key: pick >= 0 });
       } else if (!isMove(items[g.k])) {
-        parts.push({ k: g.k, label: shortLabel(items[g.k].title), key: !!items[g.k].must });
+        parts.push({ k: g.k, label: flowLabel(items[g.k].title), key: !!items[g.k].must });
       }
     });
-    routeEl.innerHTML = parts.map(function (p, i) {
-      return (i ? '<span class="arw" aria-hidden="true">→</span>' : '') +
-        '<button type="button" data-go="' + p.k + '"' + (p.key ? ' class="key"' : '') + '>' + esc(p.label) + '</button>';
-    }).join('');
+    var ts = items.map(function (it) { return it.t; }).filter(Boolean).sort();
+
+    routeEl.innerHTML =
+      '<div class="db-top">' +
+        (ts.length ? '<span class="db-span">' + ts[0] + ' – ' + ts[ts.length - 1] + '</span>' : '') +
+        '<span><b>' + items.length + '</b> 段行程</span>' +
+        (musts ? '<span><b>' + musts + '</b> 個必去</span>' : '') +
+      '</div>' +
+      (modes.length ? '<div class="db-row db-modes"><span class="db-lab">今天會搭</span><div class="db-scroll">' +
+        modes.map(function (t) { return '<span class="tag ' + TAG[t] + '">' + t + '</span>'; }).join('') +
+        '</div></div>' : '') +
+      (parts.length ? '<div class="db-row db-flow"><span class="db-lab">動線</span><div class="db-scroll">' +
+        parts.map(function (p, i) {
+          return (i ? '<span class="arw" aria-hidden="true">→</span>' : '') +
+            '<button type="button" data-go="' + p.k + '"' + (p.key ? ' class="key"' : '') + '>' + esc(p.label) + '</button>';
+        }).join('') + '</div></div>' : '');
+
+    // 內容超出寬度時，右邊淡出，提示可以橫向滑動（等版面算完再量）
+    requestAnimationFrame(function () {
+      routeEl.querySelectorAll('.db-row').forEach(function (row) {
+        var sc = row.querySelector('.db-scroll');
+        row.classList.toggle('more', sc.scrollWidth - sc.clientWidth > 4);
+      });
+    });
   }
   /* 旅行當天，在今天那一頁標出「現在」進行到哪一段 */
   function markNow() {
     if (!tlEl) return;
     tlEl.querySelectorAll('.now, .past').forEach(function (el) { el.classList.remove('now', 'past'); });
+    routeEl.querySelectorAll('.at').forEach(function (el) { el.classList.remove('at'); });
     if (editing) return;
     var jst = new Date(Date.now() + 9 * 3600e3);
     if (jst.getUTCFullYear() !== 2026 || jst.getUTCMonth() !== 11) return;
@@ -1391,6 +1455,12 @@ body { margin: 0; }
       at = li;
     });
     if (at) at.classList.add('now');
+
+    // 動線那一排也跟著捲到現在的位置
+    var sc = routeEl.querySelector('.db-flow .db-scroll'), btn = null;
+    if (!sc) return;
+    sc.querySelectorAll('button[data-go]').forEach(function (b) { if (+b.dataset.go <= cur) btn = b; });
+    if (btn) { btn.classList.add('at'); sc.scrollLeft = Math.max(0, btn.offsetLeft - 10); }
   }
 
   function renderTimeline() {

@@ -287,6 +287,22 @@ body[data-hero="night"] .hero-art .art-night { opacity: 1; }
 .timeline.lean .tl-note { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
 .timeline.lean .tl-note.open { -webkit-line-clamp: 99; }
 /* 當日動線 */
+/* 有新版行程時的提示列 */
+.newver {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px;
+  margin-bottom: 14px; padding: 12px 14px;
+  border: var(--line); border-radius: var(--r-md); background: var(--yellow-pale);
+}
+.newver p { font-size: 15px; flex: 1 1 190px; }
+.newver small { display: block; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin-top: 3px; }
+.nv-btns { display: flex; gap: 8px; flex: none; }
+.newver button {
+  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+  padding: 5px 15px; border: 2px solid var(--ink); border-radius: 999px; background: var(--white);
+}
+.newver .ok { background: var(--bamboo); font-weight: 700; }
+.newver button:hover { background: var(--yellow); }
+
 /* 今日速覽：一天從幾點到幾點、今天會搭什麼、動線 */
 .daybar { display: grid; gap: 8px; margin: 12px 0 4px; }
 .db-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 12.5px; color: var(--on-sky-soft); }
@@ -690,6 +706,10 @@ body { margin: 0; }
   <!-- 每日行程 -->
   <section id="days">
     <h2 class="sec-title"><span class="dot" style="background:var(--yellow)"></span>每日行程</h2>
+    <div class="newver" id="newver" hidden>
+      <p><b>行程表有新版本</b><small id="nv-sub">要套用最新的行程嗎？你自己在這個網站上改過的內容會被取代。</small></p>
+      <span class="nv-btns"><button type="button" class="ok" id="nv-ok">套用</button><button type="button" id="nv-no">先不要</button></span>
+    </div>
     <div class="tabs" role="tablist" aria-label="選擇日期" id="tabs"></div>
     <div class="card day-head" id="dayhead"></div>
     <div class="daybar" id="route" aria-label="今日速覽"></div>
@@ -1181,6 +1201,8 @@ body { margin: 0; }
   }
 
   /* 行程編輯：可還原成預設 */
+  /* 內建行程的版本。每次改 DAYS 就換一個值，舊的共用資料會跳出「有新版本」提示 */
+  var SEED = '2026-12-13a';
   var IKEY = 'trip-days-2026-12', DEFAULT_ITEMS = JSON.stringify(DAYS.map(function (d) { return d.items; }));
   try {
     var savedDays = JSON.parse(localStorage.getItem(IKEY));
@@ -1691,6 +1713,27 @@ body { margin: 0; }
   });
   render();
 
+  /* ---------- 共用資料比內建行程舊時，問要不要套用新版 ---------- */
+  var nvEl = document.getElementById('newver');
+  function offerUpdate() {
+    try { if (localStorage.getItem('trip-seed-skip') === SEED) return; } catch (e) {}
+    nvEl.hidden = false;
+  }
+  document.getElementById('nv-no').addEventListener('click', function () {
+    nvEl.hidden = true;
+    try { localStorage.setItem('trip-seed-skip', SEED); } catch (e) {}
+  });
+  document.getElementById('nv-ok').addEventListener('click', function () {
+    var def = JSON.parse(DEFAULT_ITEMS);
+    DAYS.forEach(function (d, k) { d.items = def[k]; });
+    try { localStorage.setItem(IKEY, DEFAULT_ITEMS); } catch (e) {}
+    DAYS.forEach(function (d, k) { cloudSave('days.d' + (k + 1), d.items); });
+    cloudSave('seed', SEED);
+    nvEl.hidden = true;
+    editIdx = null; tlUndoEl.hidden = true;
+    renderTimeline();
+  });
+
   /* ---------- 共用同步（Firebase Firestore）：行程和清單大家看到同一份，有人改就即時更新 ---------- */
   function setSync(state) {
     var msg = { local: '改動只存在這台裝置', wait: '連線中…', ok: '☁ 大家共用，改了即時同步', err: '連不上共用資料，先存在這台裝置' }[state];
@@ -1720,11 +1763,13 @@ body { margin: 0; }
           var o = { updatedAt: fs.serverTimestamp() }; o[path] = value;
           fs.updateDoc(ref, o).then(function () { setSync('ok'); }, fail);
         };
-        if (snap.exists()) applyRemote(snap.data());
-        else {
+        if (snap.exists()) {
+          applyRemote(snap.data());
+          if (snap.data().seed !== SEED) offerUpdate();   // 共用的那份比內建行程舊
+        } else {
           // 第一次使用：把目前的行程和清單建成共用版本
           var days = {}; DAYS.forEach(function (d, k) { days['d' + (k + 1)] = d.items; });
-          fs.setDoc(ref, { days: days, lists: lists, updatedAt: fs.serverTimestamp() }).catch(fail);
+          fs.setDoc(ref, { days: days, lists: lists, seed: SEED, updatedAt: fs.serverTimestamp() }).catch(fail);
         }
         Object.keys(cloud.pending).forEach(function (p) { cloud.set(p, cloud.pending[p]); });
         cloud.pending = {};

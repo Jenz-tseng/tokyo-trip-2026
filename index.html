@@ -952,7 +952,7 @@ body { margin: 0; }
       { t: '15:45', title: 'LUMINE 1・2：PUBLIC TOKYO・MAISON SPECIAL', note: '在新宿站南口。', tags: ['步行'], kind: '百貨', saved: true },
       { t: '16:30', title: '下午茶：カフェ アリヤ', note: '招牌法式吐司超讚，一定要點！逛累了坐下來休息。出發前在 Google 地圖確認位置和營業時間。', tags: ['步行'], kind: '甜點', must: true },
       { t: '17:15', title: 'NEWoMan：PRANK PROJECT', note: '南口新南改札旁。', tags: ['步行'], kind: '百貨', saved: true },
-      { t: '18:00', title: '晚餐：Gyu Tongue Lemon 牛舌', note: '在西新宿。其他選擇：拉麵 龍之家、Shogun Burger、Center Beef 牛排飯、淺草今半 喜楽亭、人形町今半。聖誕前夕早點吃比較不用排。', tags: ['步行'], kind: '美食', saved: true },
+      { t: '18:00', title: '晚餐：麺屋 海神 新宿店（鯛魚鹽味拉麵）', note: '新宿 3-35-7 さんらく大樓 2F，從 NEWoMan 走約 8 分。Google 4.1 分，開到 22:00、不用訂位，吃完走回新宿站搭山手線剛好。鯛魚高湯的鹽味拉麵很清爽 —— 今天已經有法式吐司、鬆餅、天婦羅和下午茶，晚餐清淡一點比較舒服。想吃濃的改 ラーメン龍の家 新宿小滝橋通り店（4.4 分，久留米豚骨，西新宿 7-4-5，走約 13 分）；想吃沾麵是風雲児（代々木 2-14-3，南口走 5 分，但常要排隊、賣完就收）。', tags: ['步行'], kind: '美食', saved: true },
       { t: '19:15', title: '新宿 → 惠比壽', note: '山手線，約 7 分。從東口走空中步道到惠比壽花園廣場約 5 分。', tags: ['電車'] },
       { t: '19:30', title: '惠比壽花園廣場 聖誕市集', note: '廣場中央有巴卡拉水晶吊燈，是這裡的聖誕名景。', tags: ['步行'], kind: '聖誕', must: true },
       { t: '20:15', title: 'Sky Lounge 38F 夜景・THE NORTH FACE CAMP', note: '都在惠比壽花園廣場裡。Sky Lounge 在花園廣場大樓 38 樓。', tags: ['步行'], saved: true },
@@ -1202,7 +1202,7 @@ body { margin: 0; }
 
   /* 行程編輯：可還原成預設 */
   /* 內建行程的版本。每次改 DAYS 就換一個值，舊的共用資料會跳出「有新版本」提示 */
-  var SEED = '2026-12-13a';
+  var SEED = '2026-12-13b';
   var IKEY = 'trip-days-2026-12', DEFAULT_ITEMS = JSON.stringify(DAYS.map(function (d) { return d.items; }));
   try {
     var savedDays = JSON.parse(localStorage.getItem(IKEY));
@@ -1254,7 +1254,7 @@ body { margin: 0; }
     'LUMINE 1・2：PUBLIC TOKYO・MAISON SPECIAL': 'ルミネ新宿 ルミネ2',
     '下午茶：カフェ アリヤ': 'カフェ アリヤ 新宿',
     'NEWoMan：PRANK PROJECT': 'ニュウマン新宿',
-    '晚餐：Gyu Tongue Lemon 牛舌': 'Gyu Tongue Lemon 西新宿',
+    '晚餐：麺屋 海神 新宿店（鯛魚鹽味拉麵）': '麺屋 海神 新宿店',
     '惠比壽花園廣場 聖誕市集': '恵比寿ガーデンプレイス',
     'Sky Lounge 38F 夜景・THE NORTH FACE CAMP': '恵比寿ガーデンプレイス スカイラウンジ',
     '大塚 千成もなか本舗': '千成もなか本舗 大塚',

@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>東京・箱根 冬之旅</title>
+<meta name="description" content="2026.12.20–12.24 東京・箱根 5 天 4 夜行程表：每日動線、住宿、航班與旅行清單。">
+<meta name="theme-color" content="#FFFCF6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="冬之旅">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,6 +238,15 @@ body[data-hero="night"] .hero-art .art-night { opacity: 1; }
   border: var(--line); background: var(--paper);
 }
 .tl.must::after { background: var(--coral); }
+/* 旅行當天：標出現在進行到哪一段，過去的淡掉 */
+.tl.now::after {
+  background: var(--yellow);
+  outline: 3px solid rgba(246, 210, 122, .4); outline-offset: 3px;
+  animation: nowPulse 2.4s ease-out infinite;
+}
+@keyframes nowPulse { from { box-shadow: 0 0 0 0 rgba(246, 210, 122, .8); } to { box-shadow: 0 0 0 15px rgba(246, 210, 122, 0); } }
+.tl.now > .tl-time::after { content: "現在"; display: block; margin-top: 2px; font-size: 11px; color: var(--yellow); }
+.tl.past { opacity: .5; }
 .tl-card {
   background: var(--white); border: var(--line); border-radius: var(--r-md);
   padding: 10px 14px 12px; display: grid; gap: 6px; min-width: 0; position: relative;
@@ -871,17 +889,20 @@ body { margin: 0; }
     { date: '12/22', wd: '二', short: '環湖', title: '箱根環湖・東京鐵塔聖誕夜', stay: '住 Hotel Mets 目白', art: 'ship', scene: 'hakone', mood: 'party', items: [
       { t: '07:00', title: '早湯・早餐', note: '冬天早上最容易看到富士山，早點出發。', tags: [] },
       { t: '09:00', title: '退房，巴士 → 元箱根', note: '約 20 分。行李多可用箱根 Carry Service 送到湯本站。', tags: ['巴士'] },
-      { t: '09:30', title: 'Bakery & Table 箱根', note: '湖畔麵包店，二樓有足湯座位。', tags: ['步行'], kind: '甜點' },
-      { t: '10:00', title: '箱根神社・湖上鳥居', note: '平日早上排隊較短。', tags: ['步行'], must: true },
-      { t: '10:45', title: '海賊船 元箱根 → 桃源台', note: '約 40 分，天氣好可看到富士山。', tags: ['船'], must: true },
-      { t: '11:45', title: '空中纜車 → 大涌谷', note: '吃黑玉子。強風或火山氣體時會停駛，改搭巴士。', tags: ['纜車'], kind: '美食' },
-      { t: '13:30', title: '纜車 → 早雲山 → 強羅 → 箱根湯本', note: '想吃午餐可在強羅下車：田むら銀かつ亭（豆腐炸豬排煮）。', tags: ['纜車', '電車'] },
-      { t: '15:30', title: '浪漫特快 箱根湯本 → 新宿', note: '約 17:00 抵達，行李可寄放新宿站置物櫃。', tags: ['特急'] },
-      { t: '17:15', title: '都營大江戶線 新宿 → 赤羽橋', note: '約 20 分。過夜小包可以隨身帶，或先放新宿站置物櫃。', tags: ['電車'] },
-      { t: '17:45', title: '東京鐵塔拍照・芝公園東京聖誕市集', note: '你收藏的兩個拍照點：豆腐屋うかい門口、ENEOS 芝公園加油站，可以把點燈的東京鐵塔拍在正中間。', tags: ['步行'], kind: '聖誕', must: true, saved: true },
-      { t: '18:45', title: '麻布台之丘 聖誕市集', note: '從東京鐵塔走路約 10 分。', tags: ['步行'], kind: '聖誕', must: true },
-      { t: '19:45', title: '晚餐：Abe chan 烤串（麻布十番）', note: '從麻布台之丘走路約 10 分。人氣店，可能要排隊。', tags: ['步行'], kind: '美食', saved: true },
-      { t: '21:00', title: '麻布十番 → 目白', note: '大江戶線到新宿，再轉山手線，約 35 分。', tags: ['電車'] }
+      { t: '09:25', title: 'Bakery & Table 箱根', note: '湖畔麵包店，二樓有足湯座位。', tags: ['步行'], kind: '甜點' },
+      { t: '10:00', title: '箱根神社・湖上鳥居', note: '平日早上排隊較短，所以先來這裡。', tags: ['步行'], must: true },
+      { t: '11:00', title: '巴士 元箱根 → 甘酒茶屋', note: '搭旧街道經由的箱根町線，約 15 分。班次約 25–30 分一班，前一天先查好時刻。', tags: ['巴士'] },
+      { t: '11:15', title: '甘酒茶屋', note: '400 年茅草屋頂茶屋，圍爐裏旁喝甘酒配力餅。只收現金，記得帶日幣。', tags: ['步行'], kind: '甜點', saved: true },
+      { t: '12:00', title: '巴士 甘酒茶屋 → 元箱根', note: '約 15 分。回程班次也要先確認，這是今天唯一的時間關卡。', tags: ['巴士'] },
+      { t: '12:30', title: '海賊船 元箱根 → 桃源台', note: '約 40 分，天氣好可看到富士山。冬天約 40–50 分一班，先確認班次。', tags: ['船'], must: true },
+      { t: '13:20', title: '空中纜車 → 大涌谷', note: '吃黑玉子，可以當午餐。強風或火山氣體時會停駛，改搭巴士。', tags: ['纜車'], kind: '美食' },
+      { t: '14:10', title: '纜車 → 早雲山 → 強羅 → 箱根湯本', note: '約 15:30 抵達湯本，還有時間在站前買伴手禮。', tags: ['纜車', '電車'] },
+      { t: '16:00', title: '浪漫特快 箱根湯本 → 新宿', note: '約 17:30 抵達，行李可寄放新宿站置物櫃。', tags: ['特急'] },
+      { t: '17:45', title: '都營大江戶線 新宿 → 赤羽橋', note: '約 20 分。過夜小包可以隨身帶，或先放新宿站置物櫃。', tags: ['電車'] },
+      { t: '18:15', title: '東京鐵塔拍照・芝公園東京聖誕市集', note: '你收藏的兩個拍照點：豆腐屋うかい門口、ENEOS 芝公園加油站，可以把點燈的東京鐵塔拍在正中間。', tags: ['步行'], kind: '聖誕', must: true, saved: true },
+      { t: '19:15', title: '麻布台之丘 聖誕市集', note: '從東京鐵塔走路約 10 分。', tags: ['步行'], kind: '聖誕', must: true },
+      { t: '20:15', title: '晚餐：Abe chan 烤串（麻布十番）', note: '從麻布台之丘走路約 10 分。人氣店，可能要排隊。', tags: ['步行'], kind: '美食', saved: true },
+      { t: '21:30', title: '麻布十番 → 目白', note: '大江戶線到新宿，再轉山手線，約 35 分。', tags: ['電車'] }
     ]},
     { date: '12/23', wd: '三', short: '新宿', title: '新宿逛街・惠比壽聖誕夜', stay: '住 Hotel Mets 目白', art: 'xmas', scene: 'tree', mood: 'santa', items: [
       { t: '08:30', title: '目白 → 惠比壽', note: '山手線直達，約 25 分。', tags: ['電車'] },
@@ -909,7 +930,7 @@ body { margin: 0; }
       { t: '10:45', title: '池袋 → 目白', note: '山手線一站。', tags: ['電車'] },
       { t: '11:00', title: '午餐：う月 Ugetsu 壽司', note: '目白 3 丁目，地下 1 樓，就在飯店附近。出發前確認午餐時段並訂位。', tags: ['步行'], kind: '美食', must: true, saved: true },
       { t: '12:15', title: '回飯店拿行李', note: '走路就到。', tags: ['步行'] },
-      { t: '12:30', title: '目白 → 日暮里，轉 Skyliner 到成田', note: '約 13:45 抵達機場。', tags: ['電車', '特急'], must: true },
+      { t: '12:30', title: '目白 → 日暮里，轉 Skyliner 到成田', note: '約 13:45 抵達機場。16:40 的班機時間很充裕，也可以改搭同一條線的京成アクセス特急：約多 20 分、便宜約 ¥1,300，Suica 直接嗶、不用訂位，約 14:05 到。', tags: ['電車', '特急'], must: true },
       { t: '14:00', title: '成田機場報到', note: '先確認 Peach 在哪個航廈。', tags: [] },
       { t: '16:40', title: 'MM623 起飛，20:00 抵達桃園', note: '', tags: ['飛機'] }
     ]}
@@ -918,14 +939,16 @@ body { margin: 0; }
   var TODOS = [
     { id: 'freepass', text: '買箱根周遊券（2 日）', sub: '小田急官網、EMot app 或新宿站窗口' },
     { id: 'rc-go', text: '訂 12/21 去程浪漫特快', sub: '新宿 09:00 左右的班次' },
-    { id: 'rc-back', text: '訂 12/22 回程浪漫特快', sub: '箱根湯本 15:30 左右的班次' },
+    { id: 'rc-back', text: '訂 12/22 回程浪漫特快', sub: '箱根湯本 16:00 左右的班次（為了甘酒茶屋往後挪了）' },
+    { id: 'kyukaido', text: '查 12/22 旧街道線巴士時刻', sub: '元箱根 ⇄ 甘酒茶屋，11:00 去、12:00 回要對得上；約 25–30 分一班' },
+    { id: 'ship', text: '查 12/22 海賊船班次', sub: '元箱根 12:30 前後；冬季約 40–50 分一班' },
     { id: 'tenyu', text: '預約天悠晚餐時段、確認退房時間', sub: '' },
     { id: 'mets', text: '跟 Hotel Mets 確認可寄放行李一晚', sub: '12/21 寄、12/22 取' },
     { id: 'yakiniku', text: '（看當天心情）訂位：焼肉あぶる。池袋店', sub: '12/20 晚餐三選一：龍之家拉麵、力丸池袋東口都不用訂，只有あぶる要' },
     { id: 'xmas', text: '確認 2026 聖誕市集日期與時間', sub: '芝公園、麻布台之丘、惠比壽花園廣場；截圖可能是往年資訊' },
     { id: 'resv', text: '查 Abe chan 能否訂位', sub: '12/22 晚餐，麻布十番人氣烤串' },
     { id: 'terminal', text: '確認 Peach 在成田的航廈', sub: '' },
-    { id: 'suica', text: '準備 Suica／交通卡與日幣', sub: '' },
+    { id: 'suica', text: '準備 Suica／交通卡與日幣', sub: '甘酒茶屋只收現金' },
     { id: 'net', text: '日本上網 eSIM 或網卡', sub: '' },
     { id: 'passport', text: '帶護照（購物退稅要用）', sub: '' },
     { id: 'warm', text: '保暖衣物：厚外套、手套、圍巾', sub: '箱根山上約 0–5°C' },
@@ -1171,6 +1194,9 @@ body { margin: 0; }
     '前往小涌園': '箱根小涌園',
     '天悠 check-in': '箱根小涌園 天悠',
     '退房，巴士 → 元箱根': '元箱根港',
+    '巴士 元箱根 → 甘酒茶屋': '甘酒茶屋 箱根',
+    '甘酒茶屋': '甘酒茶屋 箱根',
+    '巴士 甘酒茶屋 → 元箱根': '元箱根港',
     'Bakery & Table 箱根': 'Bakery & Table 箱根',
     '箱根神社・湖上鳥居': '箱根神社 平和の鳥居',
     '海賊船 元箱根 → 桃源台': '桃源台駅',
@@ -1346,6 +1372,27 @@ body { margin: 0; }
         '<button type="button" data-go="' + p.k + '"' + (p.key ? ' class="key"' : '') + '>' + esc(p.label) + '</button>';
     }).join('');
   }
+  /* 旅行當天，在今天那一頁標出「現在」進行到哪一段 */
+  function markNow() {
+    if (!tlEl) return;
+    tlEl.querySelectorAll('.now, .past').forEach(function (el) { el.classList.remove('now', 'past'); });
+    if (editing) return;
+    var jst = new Date(Date.now() + 9 * 3600e3);
+    if (jst.getUTCFullYear() !== 2026 || jst.getUTCMonth() !== 11) return;
+    if (jst.getUTCDate() - 20 !== curDay) return;
+    var hhmm = ('0' + jst.getUTCHours()).slice(-2) + ':' + ('0' + jst.getUTCMinutes()).slice(-2);
+    var items = DAYS[curDay].items, cur = -1, i;
+    for (i = 0; i < items.length; i++) if (items[i].t <= hhmm) cur = i;
+    if (cur < 0) return;
+    var at = null;
+    tlEl.querySelectorAll('li[id^="tl-i"]').forEach(function (li) {
+      if (+li.id.slice(4) > cur) return;
+      if (at) at.classList.add('past');
+      at = li;
+    });
+    if (at) at.classList.add('now');
+  }
+
   function renderTimeline() {
     var items = DAYS[curDay].items, html = '';
     if (editing) {
@@ -1361,6 +1408,7 @@ body { margin: 0; }
     tlEl.classList.toggle('lean', lean && !editing);
     tlEl.innerHTML = html;
     renderRoute();
+    markNow();
     var f = document.getElementById('tl-form');
     if (f) { f.scrollIntoView({ block: 'nearest' }); f.elements.title.focus({ preventScroll: true }); }
   }
@@ -1462,6 +1510,11 @@ body { margin: 0; }
   }
   show(start, false);
   if (m) document.getElementById('days').scrollIntoView();
+  else requestAnimationFrame(function () {
+    var at = tlEl.querySelector('.tl.now');
+    if (at) at.scrollIntoView({ block: 'center' });
+  });
+  setInterval(markNow, 30000);
 
   /* ---------- 清單：待辦／必買，可新增、刪除，存在這台裝置 ---------- */
   var LKEY = 'trip-lists-2026-12', lists = null;
@@ -1599,6 +1652,13 @@ body { margin: 0; }
         setSync('ok');
       }, fail);
     }).catch(function () { setSync('err'); });
+  }
+
+  /* ---------- 離線也打得開：把整頁存進手機，日本沒訊號時照樣看行程 ---------- */
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
   }
 })();
 </script>
